@@ -26,6 +26,15 @@ The browser storage test saves an entry, reloads the page, reads and decodes the
 original, restored image, and thumbnail, then deletes the job and verifies its
 image records are gone. It runs in Chromium and Firefox.
 
+On 2026-12-14, a manual check against merged `main` in Chrome Guest used the
+storage service from DevTools to save a generated 64x32 PNG, reload the page,
+and read and decode the original, restored image, and thumbnail. The job and
+all three PNG Blobs survived reload and decoded at 64x32. Deleting the job
+returned `true`; the job and all three image records were then absent, and the
+history count was zero. This verified reload within a Guest session, not
+retention after closing the browser. The app does not yet have a history UI, so
+this exercised the storage API directly rather than a user-facing save flow.
+
 ## History archives
 
 `exportHistoryZip` returns an `application/zip` Blob containing a versioned JSON
