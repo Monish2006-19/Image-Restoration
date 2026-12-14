@@ -29,7 +29,8 @@ npm run build
 ```
 
 `npm run test:e2e` builds the app and runs Playwright against Vite's preview
-server. Install its browser once with `npx playwright install chromium`.
+server in Chromium, Firefox, and WebKit. Install their browsers once with
+`npx playwright install chromium firefox webkit`.
 
 ## Cross-origin isolation
 
@@ -40,6 +41,9 @@ same COOP and COEP headers in development and preview. Other hosting must send
 memory. COEP also requires any cross-origin resources to permit embedding.
 Models are cached for one hour with stale revalidation, and WebAssembly files
 for one day.
+
+Image input limits, supported formats, and browser orientation verification are
+documented in [`docs/decoding.md`](./docs/decoding.md).
 
 ## Technology
 
