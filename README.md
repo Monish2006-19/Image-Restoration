@@ -44,6 +44,8 @@ for one day.
 
 Image input limits, supported formats, and browser orientation verification are
 documented in [`docs/decoding.md`](./docs/decoding.md).
+The local IndexedDB model, quota handling, and history archive format are
+documented in [`docs/storage.md`](./docs/storage.md).
 
 ## Technology
 
