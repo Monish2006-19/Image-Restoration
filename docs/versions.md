@@ -1,10 +1,10 @@
 # Pinned package versions
 
-Checked against npm registry package metadata on **2026-12-14**. The latest
-stable versions selected for this skeleton were published no later than
-2026-11-29, meeting the requirement that each version be at least 14 days old
-on the check date. Exact versions are pinned in `package.json`; the lockfile
-pins the resolved dependency tree.
+Checked against npm registry package metadata on **2026-12-14**. Every pinned
+version was published at least 14 days before the check date. For packages
+added later, an older stable release was selected when the latest release was
+less than 14 days old. Exact versions are pinned in `package.json`; the
+lockfile pins the resolved dependency tree.
 
 | Package                |   Version | Published  |
 | ---------------------- | --------: | ---------- |
@@ -20,6 +20,7 @@ pins the resolved dependency tree.
 | `clsx`                 |   `2.1.1` | 2024-04-23 |
 | `tailwind-merge`       |   `3.7.1` | 2026-11-19 |
 | `dexie`                |   `4.4.7` | 2026-10-19 |
+| `fflate`               |   `0.8.3` | 2026-05-16 |
 | `onnxruntime-web`      |  `1.31.1` | 2026-10-26 |
 | `eslint`               | `10.16.0` | 2026-11-27 |
 | `@eslint/js`           |  `10.0.1` | 2026-02-06 |
@@ -28,6 +29,7 @@ pins the resolved dependency tree.
 | `prettier`             |  `3.10.1` | 2026-11-12 |
 | `vitest`               |   `5.1.2` | 2026-11-25 |
 | `@playwright/test`     |  `1.65.1` | 2026-11-13 |
+| `fake-indexeddb`       |   `6.2.8` | 2026-11-08 |
 | `@types/react`         |  `19.3.3` | 2026-11-25 |
 | `@types/react-dom`     |  `19.3.0` | 2026-09-09 |
 | `@types/node`          | `26.6.11` | 2026-11-26 |
