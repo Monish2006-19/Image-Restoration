@@ -1,4 +1,4 @@
-# Intelligent Image Restoration
+# Image-Restoration
 
 A browser-only, local-first image restoration application. Images are intended
 to remain on the device; this project has no backend, accounts, or database
