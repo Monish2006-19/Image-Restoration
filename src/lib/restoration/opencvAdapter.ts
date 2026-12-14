@@ -308,7 +308,7 @@ export function createOpenCvAdapter(cv: OpenCvRuntime): OpenCvAdapter {
         );
         cv.cvtColor(rgba, rgb, cv.COLOR_RGBA2RGB);
         cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
-        grayscaleNlm(gray, denoisedGray, 6, 7, 21);
+        grayscaleNlm(gray, denoisedGray, 30, 7, 21);
         coloredNlm(rgb, denoisedRgb, 6, 10, 7, 21);
         const grayscaleData = denoisedGray.data;
         const coloredData = denoisedRgb.data;
