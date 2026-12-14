@@ -70,6 +70,7 @@ workerScope.onmessage = async (event) => {
     return;
   }
 
+  let stage = "OpenCV.js module loading";
   try {
     const moduleUrl = `${workerScope.location.origin}/opencv/opencv.js`;
     const loadedModule: unknown = await import(/* @vite-ignore */ moduleUrl);
@@ -88,12 +89,15 @@ workerScope.onmessage = async (event) => {
       throw new Error("The custom build did not expose NLM denoising.");
     }
     const fixture = makeFixture();
+    stage = "NLM binding verification";
     adapter.verifyNlmBindings(fixture);
+    stage = "CLAHE execution";
     const claheResult = clahe(
       fixture,
       { clipLimit: 2, tileGridWidth: 4, tileGridHeight: 4 },
       adapter,
     ).image;
+    stage = "NLM denoising";
     const nlmResult = denoise(
       fixture,
       { method: "nlm", strength: 0.5 },
@@ -111,7 +115,7 @@ workerScope.onmessage = async (event) => {
   } catch (error) {
     workerScope.postMessage({
       ok: false,
-      error: describeError(error),
+      error: `${stage}: ${describeError(error)}`,
     });
   }
 };
