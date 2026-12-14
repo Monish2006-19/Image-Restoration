@@ -44,7 +44,10 @@ function describeError(error: unknown): string {
   if (error instanceof AggregateError) {
     return Array.from(error.errors, describeError).join("; ");
   }
-  return error instanceof Error ? error.message : String(error);
+  if (error instanceof Error) {
+    return error.stack ?? error.message;
+  }
+  return String(error);
 }
 
 function makeFixture(): PixelImage {
