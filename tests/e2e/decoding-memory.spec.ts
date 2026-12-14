@@ -135,6 +135,7 @@ async function decodePageImage(
 test("24 MP image decodes and produces a bounded analysis copy", async ({
   page,
 }, testInfo) => {
+  // Firefox high-resolution memory remains unverified; revisit at M8.
   test.skip(
     testInfo.project.name === "firefox",
     "High-resolution memory gate runs in Chromium and WebKit.",
@@ -163,6 +164,7 @@ test("24 MP image decodes and produces a bounded analysis copy", async ({
 test("30 MP image is downscaled below the 24 MP working cap", async ({
   page,
 }, testInfo) => {
+  // Firefox high-resolution memory remains unverified; revisit at M8.
   test.skip(
     testInfo.project.name === "firefox",
     "High-resolution memory gate runs in Chromium and WebKit.",

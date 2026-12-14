@@ -55,6 +55,7 @@ test("creates a local PNG thumbnail within the 256-pixel bound", async ({
 test("persists images through reload and deletes blobs with their job", async ({
   page,
 }, testInfo) => {
+  // Playwright's ephemeral WebKit context cannot persist Blob/File in IndexedDB.
   test.skip(
     testInfo.project.name === "webkit",
     "Playwright WebKit uses an ephemeral context that cannot store Blob values in IndexedDB.",
