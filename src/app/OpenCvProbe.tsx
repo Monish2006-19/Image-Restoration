@@ -8,6 +8,17 @@ type ProbeResult =
       nlmWidth: number;
       nlmHeight: number;
       nlmAvailable: boolean;
+      claheChanged: boolean;
+      claheValid: boolean;
+      grayscaleNlmChanged: boolean;
+      grayscaleNlmValid: boolean;
+      coloredNlmChanged: boolean;
+      coloredNlmValid: boolean;
+      nlmChanged: boolean;
+      nlmValid: boolean;
+      claheDurationMs: number;
+      nlmBindingsDurationMs: number;
+      nlmDurationMs: number;
     }
   | { ok: false; error: string };
 
@@ -40,9 +51,29 @@ export default function OpenCvProbe() {
         <h1 className="text-2xl font-semibold">OpenCV worker verification</h1>
         <p data-testid="opencv-status">{status}</p>
         {result?.ok ? (
-          <p>
+          <p
+            data-testid="opencv-results"
+            data-clahe-changed={String(result.claheChanged)}
+            data-clahe-valid={String(result.claheValid)}
+            data-clahe-width={String(result.claheWidth)}
+            data-clahe-height={String(result.claheHeight)}
+            data-clahe-duration-ms={String(result.claheDurationMs)}
+            data-grayscale-nlm-changed={String(result.grayscaleNlmChanged)}
+            data-grayscale-nlm-valid={String(result.grayscaleNlmValid)}
+            data-colored-nlm-changed={String(result.coloredNlmChanged)}
+            data-colored-nlm-valid={String(result.coloredNlmValid)}
+            data-nlm-changed={String(result.nlmChanged)}
+            data-nlm-valid={String(result.nlmValid)}
+            data-nlm-width={String(result.nlmWidth)}
+            data-nlm-height={String(result.nlmHeight)}
+            data-nlm-bindings-duration-ms={String(result.nlmBindingsDurationMs)}
+            data-nlm-duration-ms={String(result.nlmDurationMs)}
+            data-nlm-available={String(result.nlmAvailable)}
+          >
             CLAHE and NLM completed in a Web Worker at {result.claheWidth}×
-            {result.claheHeight}; NLM available: {String(result.nlmAvailable)}.
+            {result.claheHeight}; CLAHE {result.claheDurationMs.toFixed(2)} ms,
+            NLM bindings {result.nlmBindingsDurationMs.toFixed(2)} ms, adapter
+            NLM {result.nlmDurationMs.toFixed(2)} ms.
           </p>
         ) : result ? (
           <p role="alert">{result.error}</p>

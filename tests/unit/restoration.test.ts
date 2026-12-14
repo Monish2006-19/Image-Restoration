@@ -147,6 +147,9 @@ function makeFakeCv(options: { failOnColorConversion?: boolean } = {}): {
     fastNlMeansDenoising(source, destination) {
       nlmCalls += 1;
       destination.data.set(source.data);
+      if (destination.data.length > 0) {
+        destination.data[0] = Math.max(0, (destination.data[0] ?? 0) - 5);
+      }
     },
     GaussianBlur(source, destination) {
       destination.data.set(source.data);
@@ -279,9 +282,15 @@ describe("restoration operations", () => {
   it("verifies grayscale and colored NLM bindings without leaking Mats", () => {
     const fakeCv = makeFakeCv();
     const adapter = createOpenCvAdapter(fakeCv.runtime);
-    adapter.verifyNlmBindings(makeImage());
+    const result = adapter.verifyNlmBindings(makeImage());
 
     expect(fakeCv.getNlmCalls()).toBe(2);
+    expect(result).toEqual({
+      grayscaleChanged: true,
+      grayscaleValid: true,
+      coloredChanged: true,
+      coloredValid: true,
+    });
     expect(liveMats.size).toBe(0);
   });
 

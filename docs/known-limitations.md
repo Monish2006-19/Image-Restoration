@@ -23,10 +23,9 @@ skip is guarded by `test.skip` and has an adjacent code comment.
 
 ## M5: OpenCV.js build verification
 
-The OpenCV worker test skips when the generated `public/opencv` assets are
-absent. The custom build is produced by `.github/workflows/opencv-build.yml`;
-the source checkout on this Windows host has no Emscripten, CMake, or Docker,
-so the WebAssembly build and Chromium execution remain unverified locally. Do
-not claim the custom build works or record a binary size until that workflow
-completes successfully. The skip is explicit in
+The OpenCV worker test skips when the generated `public/vendor/opencv` assets
+are absent. The custom build is produced by
+`.github/workflows/opencv-build.yml`. Chromium worker verification is
+performed in CI; the local Windows checkout has no Emscripten, CMake, or
+Docker, so a native local build remains unavailable. The skip is explicit in
 `tests/e2e/opencv-worker.spec.ts`.

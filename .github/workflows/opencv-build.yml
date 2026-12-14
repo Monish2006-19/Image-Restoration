@@ -64,3 +64,12 @@ jobs:
 
       - name: Verify OpenCV.js in a browser worker
         run: npm run test:e2e:opencv
+
+      - name: Upload generated OpenCV assets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencv-js-4.12.0-${{ github.sha }}
+          path: public/vendor/opencv/
+          retention-days: 1
+          if-no-files-found: warn

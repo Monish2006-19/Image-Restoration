@@ -3,8 +3,12 @@ import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 const opencvAvailable =
-  existsSync(resolve(process.cwd(), "public", "opencv", "opencv.js")) &&
-  existsSync(resolve(process.cwd(), "public", "opencv", "opencv_js.wasm"));
+  existsSync(
+    resolve(process.cwd(), "public", "vendor", "opencv", "opencv.js"),
+  ) &&
+  existsSync(
+    resolve(process.cwd(), "public", "vendor", "opencv", "opencv_js.wasm"),
+  );
 
 test.skip(
   !opencvAvailable,
@@ -24,7 +28,35 @@ test("CLAHE and NLM execute inside a browser Web Worker", async ({ page }) => {
     currentStatus,
     workerError ?? "OpenCV worker verification failed",
   ).toBe("passed");
-  await expect(
-    page.getByText("CLAHE and NLM completed in a Web Worker"),
-  ).toBeVisible();
+  const results = page.getByTestId("opencv-results");
+  await expect(results).toHaveAttribute("data-clahe-changed", "true");
+  await expect(results).toHaveAttribute("data-clahe-valid", "true");
+  await expect(results).toHaveAttribute("data-clahe-width", "32");
+  await expect(results).toHaveAttribute("data-clahe-height", "32");
+  await expect(results).toHaveAttribute("data-grayscale-nlm-changed", "true");
+  await expect(results).toHaveAttribute("data-grayscale-nlm-valid", "true");
+  await expect(results).toHaveAttribute("data-colored-nlm-changed", "true");
+  await expect(results).toHaveAttribute("data-colored-nlm-valid", "true");
+  await expect(results).toHaveAttribute("data-nlm-changed", "true");
+  await expect(results).toHaveAttribute("data-nlm-valid", "true");
+  await expect(results).toHaveAttribute("data-nlm-width", "32");
+  await expect(results).toHaveAttribute("data-nlm-height", "32");
+  await expect(results).toHaveAttribute("data-nlm-available", "true");
+  for (const timingAttribute of [
+    "data-clahe-duration-ms",
+    "data-nlm-bindings-duration-ms",
+    "data-nlm-duration-ms",
+  ]) {
+    const timing = Number(await results.getAttribute(timingAttribute));
+    expect(Number.isFinite(timing)).toBe(true);
+    expect(timing).toBeGreaterThanOrEqual(0);
+  }
+
+  console.log(
+    `OpenCV worker timings (ms): CLAHE=${await results.getAttribute(
+      "data-clahe-duration-ms",
+    )}, NLM bindings=${await results.getAttribute(
+      "data-nlm-bindings-duration-ms",
+    )}, adapter NLM=${await results.getAttribute("data-nlm-duration-ms")}`,
+  );
 });

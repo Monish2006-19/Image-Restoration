@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 opencv_source="${OPENCV_SOURCE_DIR:-${repo_root}/vendor/opencv}"
 build_dir="${OPENCV_BUILD_DIR:-${repo_root}/vendor/opencv-build}"
-output_dir="${repo_root}/public/opencv"
+output_dir="${repo_root}/public/vendor/opencv"
 
 if [[ ! -f "${opencv_source}/platforms/js/build_js.py" ]]; then
   echo "OpenCV source was not found at ${opencv_source}." >&2
@@ -36,6 +36,7 @@ cp "${build_dir}/bin/opencv_js.wasm" "${output_dir}/opencv_js.wasm"
 cp "${opencv_source}/LICENSE" "${output_dir}/LICENSE"
 
 python3 - "${output_dir}" <<'PY'
+import hashlib
 import sys
 from pathlib import Path
 
@@ -46,20 +47,20 @@ for asset in assets:
         raise SystemExit(f"Expected non-empty build output: {asset}")
 
 print("OpenCV.js artifacts:")
+build_info = ["OpenCV 4.12.0", "Emscripten 3.1.74"]
 for asset in assets:
-    print(f"{asset.name}: {asset.stat().st_size} bytes")
+    content = asset.read_bytes()
+    digest = hashlib.sha256(content).hexdigest()
+    print(f"{asset.name}: {len(content)} bytes")
+    print(f"{asset.name} sha256: {digest}")
+    build_info.extend(
+        [
+            f"{asset.name}: {len(content)} bytes",
+            f"{asset.name} sha256: {digest}",
+        ]
+    )
 total = sum(asset.stat().st_size for asset in assets)
 print(f"Total: {total} bytes")
-(output / "build-info.txt").write_text(
-    "\n".join(
-        [
-            "OpenCV 4.12.0",
-            "Emscripten 3.1.74",
-            *(f"{asset.name}: {asset.stat().st_size} bytes" for asset in assets),
-            f"Total: {total} bytes",
-            "",
-        ]
-    ),
-    encoding="utf-8",
-)
+build_info.extend([f"Total: {total} bytes", ""])
+(output / "build-info.txt").write_text("\n".join(build_info), encoding="utf-8")
 PY

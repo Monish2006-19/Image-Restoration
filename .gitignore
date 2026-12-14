@@ -3,7 +3,7 @@ dist/
 coverage/
 playwright-report/
 test-results/
-/public/opencv/
+/public/vendor/opencv/
 /vendor/opencv/
 /vendor/emsdk/
 /vendor/opencv-build/

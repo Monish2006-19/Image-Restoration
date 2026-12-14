@@ -281,7 +281,12 @@ export function createOpenCvAdapter(cv: OpenCvRuntime): OpenCvAdapter {
       });
     },
 
-    verifyNlmBindings(image: PixelImage): void {
+    verifyNlmBindings(image: PixelImage): {
+      grayscaleChanged: boolean;
+      grayscaleValid: boolean;
+      coloredChanged: boolean;
+      coloredValid: boolean;
+    } {
       assertImage(image);
       const grayscaleNlm = cv.fastNlMeansDenoising;
       const coloredNlm = cv.fastNlMeansDenoisingColored;
@@ -291,7 +296,7 @@ export function createOpenCvAdapter(cv: OpenCvRuntime): OpenCvAdapter {
         );
       }
 
-      withMats((own) => {
+      return withMats((own) => {
         const rgba = makeRgbaMat(cv, own, image);
         const rgb = own(new cv.Mat(image.height, image.width, cv.CV_8UC3));
         const gray = own(new cv.Mat(image.height, image.width, cv.CV_8UC1));
@@ -305,6 +310,30 @@ export function createOpenCvAdapter(cv: OpenCvRuntime): OpenCvAdapter {
         cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
         grayscaleNlm(gray, denoisedGray, 6, 7, 21);
         coloredNlm(rgb, denoisedRgb, 6, 10, 7, 21);
+        const grayscaleData = denoisedGray.data;
+        const coloredData = denoisedRgb.data;
+        return {
+          grayscaleChanged: denoisedGray.data.some(
+            (value, index) => value !== gray.data[index],
+          ),
+          grayscaleValid:
+            denoisedGray.rows === image.height &&
+            denoisedGray.cols === image.width &&
+            grayscaleData.length === image.width * image.height &&
+            grayscaleData.every(
+              (value) => Number.isFinite(value) && value >= 0 && value <= 255,
+            ),
+          coloredChanged: denoisedRgb.data.some(
+            (value, index) => value !== rgb.data[index],
+          ),
+          coloredValid:
+            denoisedRgb.rows === image.height &&
+            denoisedRgb.cols === image.width &&
+            coloredData.length === image.width * image.height * 3 &&
+            coloredData.every(
+              (value) => Number.isFinite(value) && value >= 0 && value <= 255,
+            ),
+        };
       });
     },
 

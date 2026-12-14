@@ -47,7 +47,12 @@ export interface OpenCvAdapter {
   clahe(image: PixelImage, parameters: ClaheParameters): PixelImage;
   denoise(image: PixelImage, parameters: DenoiseParameters): PixelImage;
   resize(image: PixelImage, parameters: ResizeParameters): PixelImage;
-  verifyNlmBindings(image: PixelImage): void;
+  verifyNlmBindings(image: PixelImage): {
+    grayscaleChanged: boolean;
+    grayscaleValid: boolean;
+    coloredChanged: boolean;
+    coloredValid: boolean;
+  };
 }
 
 export class RestorationError extends Error {
