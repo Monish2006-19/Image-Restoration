@@ -32,6 +32,15 @@ npm run build
 server in Chromium, Firefox, and WebKit. Install their browsers once with
 `npx playwright install chromium firefox webkit`.
 
+## Deployment
+
+The production deployment uses GitHub Actions and Wrangler Direct Upload. On
+`main`, the workflow builds and verifies the pinned OpenCV.js assets, builds
+the static site, and uploads `dist/` to the `intelligent-image-restoration`
+Cloudflare Pages project. Pull requests run the build and verification but do
+not deploy. Deployment setup, required GitHub secrets, and free-tier limits are
+documented in [`docs/deployment.md`](./docs/deployment.md).
+
 ## Cross-origin isolation
 
 The app's Cloudflare Pages headers are in `public/_headers`; Vite applies the

@@ -1,17 +1,12 @@
-name: OpenCV.js build
+name: Build, verify, and deploy Pages
 
 on:
   push:
-    paths:
-      - ".github/workflows/opencv-build.yml"
-      - "package.json"
-      - "package-lock.json"
-      - "scripts/opencv/**"
-      - "src/app/App.tsx"
-      - "src/app/OpenCvProbe.tsx"
-      - "src/lib/restoration/**"
-      - "src/workers/opencvVerification.worker.ts"
-      - "tests/e2e/opencv-worker.spec.ts"
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -48,6 +43,30 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Validate Cloudflare deployment secrets
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -z "${CLOUDFLARE_API_TOKEN}" ]]; then
+            echo "::error::Configure CLOUDFLARE_API_TOKEN in repository secrets before deploying."
+            exit 1
+          fi
+          if [[ -z "${CLOUDFLARE_ACCOUNT_ID}" ]]; then
+            echo "::error::Configure CLOUDFLARE_ACCOUNT_ID in repository secrets before deploying."
+            exit 1
+          fi
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
       - name: Install and activate Emscripten
         working-directory: vendor/emsdk
         run: |
@@ -64,6 +83,52 @@ jobs:
 
       - name: Verify OpenCV.js in a browser worker
         run: npm run test:e2e:opencv
+
+      - name: Build static Pages site
+        run: npm run build
+
+      - name: Ensure the direct-upload Pages project exists
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          project_exists() {
+            npx wrangler pages project list --json | node -e '
+              const fs = require("node:fs");
+              const projects = JSON.parse(fs.readFileSync(0, "utf8"));
+              if (!Array.isArray(projects)) {
+                throw new Error("Wrangler returned an unexpected Pages project list.");
+              }
+              const project = projects.find(
+                (entry) => entry["Project Name"] === "intelligent-image-restoration",
+              );
+              if (project && project["Git Provider"] !== "No") {
+                throw new Error("Refusing to deploy to a Pages project with Git integration.");
+              }
+              process.stdout.write(String(Boolean(project)));
+            '
+          }
+
+          project_is_present="$(project_exists)"
+          if [[ "${project_is_present}" == "false" ]]; then
+            npx wrangler pages project create intelligent-image-restoration \
+              --production-branch main
+          fi
+          project_is_present="$(project_exists)"
+          if [[ "${project_is_present}" != "true" ]]; then
+            echo "::error::The requested direct-upload Pages project was not created."
+            exit 1
+          fi
+
+      - name: Deploy production site to Cloudflare Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: npm run pages:deploy -- --commit-hash="${GITHUB_SHA}"
 
       - name: Upload generated OpenCV assets
         if: always()

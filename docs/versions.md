@@ -33,6 +33,15 @@ lockfile pins the resolved dependency tree.
 | `@types/react`         |  `19.3.3` | 2026-11-25 |
 | `@types/react-dom`     |  `19.3.0` | 2026-09-09 |
 | `@types/node`          | `26.6.11` | 2026-11-26 |
+| `wrangler`             | `4.169.1` | 2026-11-29 |
+| `ws` override          |  `8.23.0` | 2026-11-12 |
 
 OpenCV.js is not added as a package: the project calls for a custom minimal
 build, which should be added only when that build is prepared and verified.
+
+`wrangler@4.169.1` is a time-boxed deployment pin. Its transitive `ws` version
+is overridden to `8.23.0`, the patched release for GHSA-37g9-w4hg-h9qr; the
+override keeps `npm audit` clean while preserving the 14-day release-age
+policy. Wrangler `4.173.1` was published 2026-12-10 and must not be used until
+it is at least 14 days old (recheck on or after 2026-12-25 local time), then
+upgrade to a current audited Wrangler release and remove this exception.

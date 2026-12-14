@@ -52,9 +52,9 @@ The successful run uploaded artifact
 `opencv-js-4.12.0-e6b7259022674a475fecb370c8db144ad33e38be`, retained for one
 day. Its files are:
 
-| File | Size | SHA-256 |
-| --- | ---: | --- |
-| `opencv.js` | 136,516 bytes | `15dd394635e9ddedb67f7d74764c285eec9c7eb541c3b3c7b3025333fae87c23` |
+| File             |            Size | SHA-256                                                            |
+| ---------------- | --------------: | ------------------------------------------------------------------ |
+| `opencv.js`      |   136,516 bytes | `15dd394635e9ddedb67f7d74764c285eec9c7eb541c3b3c7b3025333fae87c23` |
 | `opencv_js.wasm` | 3,346,747 bytes | `d5d6afdc98133534ce3ec6cfe4b5550783ca1c6f6d38b6db570eb9abee7daec4` |
 
 Combined binary size is 3,483,263 bytes. Each file is below Cloudflare Pages'
@@ -63,10 +63,10 @@ Apache License, Version 2.0; it is copied alongside the generated files.
 
 ## Bounded failure investigation
 
-| Attempt | Hypothesis and change | Result and evidence |
-| --- | --- | --- |
+| Attempt             | Hypothesis and change                                                                                                                                                                                                                          | Result and evidence                                                                                                                                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 — run 49344814490 | The new grayscale NLM output-change assertion exposed that the diagnostic call at `h=6` left the deterministic grayscale fixture unchanged. The output was valid and retained its dimensions, so this was not a build or binding-load failure. | The worker step failed specifically on `data-grayscale-nlm-changed=false`; CLAHE, colored NLM, and validity checks passed. [Failed run](https://github.com/Monish2006-19/Image-Restoration/actions/runs/49344814490). |
-| 2 — verified fix | Tested whether a stronger NLM `h` value would make the deterministic grayscale fixture produce a changed output. Raised the grayscale **verification probe only** from `h=6` to `h=30`; production denoising parameters were not changed. | The Chromium worker test passed against the artifact from run 49344814490, then the rebuilt artifact passed the full worker check in run 49347012395. The final Actions run and output timings are recorded above. |
+| 2 — verified fix    | Tested whether a stronger NLM `h` value would make the deterministic grayscale fixture produce a changed output. Raised the grayscale **verification probe only** from `h=6` to `h=30`; production denoising parameters were not changed.      | The Chromium worker test passed against the artifact from run 49344814490, then the rebuilt artifact passed the full worker check in run 49347012395. The final Actions run and output timings are recorded above.    |
 
 No fallback was needed: the pinned grayscale NLM binding changes the noisy
 fixture and passes the browser-worker checks.
@@ -88,10 +88,10 @@ bash scripts/opencv/build.sh
 npm run test:e2e:opencv
 ```
 
-The public-repository workflow uses GitHub-hosted Ubuntu runners and stays
-within the free public-repository Actions allowance; minutes and artifact
-retention remain subject to GitHub's published limits. The generated assets
-are uploaded as a one-day Actions artifact, not committed. A Pages deployment
-must separately include or rebuild these files; the OpenCV build workflow
-does not publish them to Pages. The workflow currently produces a non-fatal
-Node.js 20 deprecation annotation for its pinned `@v4` actions.
+The public-repository workflow uses GitHub-hosted Ubuntu runners; public
+repositories' standard runner usage is free. The generated assets are also
+uploaded as a one-day Actions artifact for diagnostics, but are not committed.
+The Pages workflow now deploys the same verified build output directly; see
+[`docs/deployment.md`](./deployment.md) for credentials and free-tier limits.
+The workflow currently produces a non-fatal Node.js 20 deprecation annotation
+for its pinned `@v4` actions.
