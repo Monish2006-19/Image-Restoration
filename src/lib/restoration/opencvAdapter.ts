@@ -201,9 +201,6 @@ export function createOpenCvAdapter(cv: OpenCvRuntime): OpenCvAdapter {
         const enhancedLuma = own(
           new cv.Mat(image.height, image.width, cv.CV_8UC1),
         );
-        const enhancedLab = own(
-          new cv.Mat(image.height, image.width, cv.CV_8UC3),
-        );
         const output = own(new cv.Mat(image.height, image.width, cv.CV_8UC4));
         const grid = new cv.Size(
           parameters.tileGridWidth,
@@ -216,11 +213,10 @@ export function createOpenCvAdapter(cv: OpenCvRuntime): OpenCvAdapter {
           luma.data[pixel] = lab.data[pixel * 3] ?? 0;
         }
         clahe.apply(luma, enhancedLuma);
-        enhancedLab.data.set(lab.data);
         for (let pixel = 0; pixel < image.width * image.height; pixel += 1) {
-          enhancedLab.data[pixel * 3] = enhancedLuma.data[pixel] ?? 0;
+          lab.data[pixel * 3] = enhancedLuma.data[pixel] ?? 0;
         }
-        cv.cvtColor(enhancedLab, output, cv.COLOR_Lab2RGBA);
+        cv.cvtColor(lab, output, cv.COLOR_Lab2RGBA);
 
         const result = copyMatToImage(output, image.width, image.height);
         for (let pixel = 0; pixel < image.width * image.height; pixel += 1) {
