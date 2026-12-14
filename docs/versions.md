@@ -1,0 +1,36 @@
+# Pinned package versions
+
+Checked against npm registry package metadata on **2026-12-14**. The latest
+stable versions selected for this skeleton were published no later than
+2026-11-29, meeting the requirement that each version be at least 14 days old
+on the check date. Exact versions are pinned in `package.json`; the lockfile
+pins the resolved dependency tree.
+
+| Package                |   Version | Published  |
+| ---------------------- | --------: | ---------- |
+| `vite`                 |   `8.4.0` | 2026-11-26 |
+| `react`                |  `19.3.1` | 2026-10-14 |
+| `react-dom`            |  `19.3.1` | 2026-10-14 |
+| `typescript`           |   `6.0.3` | 2026-04-16 |
+| `@vitejs/plugin-react` |   `6.3.0` | 2026-11-09 |
+| `tailwindcss`          |   `4.3.5` | 2026-11-06 |
+| `@tailwindcss/vite`    |   `4.3.5` | 2026-11-06 |
+| `shadcn`               |  `4.23.1` | 2026-11-25 |
+| `lucide-react`         |  `1.84.0` | 2026-11-29 |
+| `clsx`                 |   `2.1.1` | 2024-04-23 |
+| `tailwind-merge`       |   `3.7.1` | 2026-11-19 |
+| `dexie`                |   `4.4.7` | 2026-10-19 |
+| `onnxruntime-web`      |  `1.31.1` | 2026-10-26 |
+| `eslint`               | `10.16.0` | 2026-11-27 |
+| `@eslint/js`           |  `10.0.1` | 2026-02-06 |
+| `typescript-eslint`    |  `8.74.0` | 2026-11-23 |
+| `globals`              | `17.14.0` | 2026-11-01 |
+| `prettier`             |  `3.10.1` | 2026-11-12 |
+| `vitest`               |   `5.1.2` | 2026-11-25 |
+| `@playwright/test`     |  `1.65.1` | 2026-11-13 |
+| `@types/react`         |  `19.3.3` | 2026-11-25 |
+| `@types/react-dom`     |  `19.3.0` | 2026-09-09 |
+| `@types/node`          | `26.6.11` | 2026-11-26 |
+
+OpenCV.js is not added as a package: the project calls for a custom minimal
+build, which should be added only when that build is prepared and verified.
