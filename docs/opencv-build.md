@@ -1,44 +1,97 @@
 # OpenCV.js build
 
-The OpenCV.js build is generated in GitHub Actions; the compiled JavaScript and
-WebAssembly files are intentionally not committed. CI pins OpenCV tag `4.12.0`
-(released 2025-07-02) and Emscripten SDK `3.1.74` (released 2024-12-14).
-Sources: [OpenCV 4.12.0 release](https://github.com/opencv/opencv/releases/tag/4.12.0)
-and [Emscripten SDK 3.1.74](https://github.com/emscripten-core/emsdk/tree/3.1.74).
+## Pinned sources and build
 
-`scripts/opencv/build.sh` uses OpenCV's `platforms/js/build_js.py`, builds the
-`core`, `imgproc`, and `photo` modules and their dependencies, and disables
-tests, performance tests, and examples. It enables Emscripten's ES-module
-output so the browser's module worker can import the generated factory and
-provide an explicit WebAssembly URL. The build helper adds
-`fastNlMeansDenoising` and `fastNlMeansDenoisingColored` to the pinned photo
-module's JavaScript whitelist. The browser smoke test loads the resulting
-assets in a module Web Worker and executes CLAHE and non-local means on a
-generated in-memory image. The probe calls both grayscale and colored NLM
-bindings before running the restoration API.
+The GitHub Actions workflow builds OpenCV.js from OpenCV
+[`4.12.0`](https://github.com/opencv/opencv/releases/tag/4.12.0),
+commit `49486f61fb25722cbcf586b7f4320921d46fb38e` (released 2025-07-02),
+with Emscripten SDK
+[`3.1.74`](https://github.com/emscripten-core/emsdk/tree/3.1.74),
+commit `3d6d8ee910466516a53e665b86458faa81dae9ba` (dated 2024-12-14).
+The [OpenCV NLM API reference](https://docs.opencv.org/4.12.0/d1/d79/group__photo__denoise.html)
+documents the pinned release's grayscale and colored NLM functions.
 
-Build-size measurements are recorded after an Actions run completes with the
-ES-module output and browser-worker verification.
+The build uses `platforms/js/build_js.py` with these options:
 
-The OpenCV license is copied alongside the generated files because the
-upstream license requires its copyright notice and disclaimer to accompany
-binary distributions. The workflow prints each binary's byte size and total
-in its Actions log and does not upload or retain build artifacts. No binary
-size is claimed here until a successful Actions build produces it. It runs on
-the public repository's standard GitHub-hosted runner, which GitHub currently
-lists as free for public repositories; this job is capped at 60 minutes and
-only runs when its build or verification sources change. See
-[GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
-for current runner and storage limits.
+```text
+--build_wasm
+--disable_single_file
+--build_flags="-s EXPORT_ES6=1"
+-DBUILD_LIST=core,imgproc,photo,js
+-DBUILD_TESTS=OFF
+-DBUILD_PERF_TESTS=OFF
+-DBUILD_EXAMPLES=OFF
+-DBUILD_opencv_apps=OFF
+-DWITH_OPENCL=OFF
+```
 
-For local builds, install and activate Emscripten 3.1.74, check out OpenCV
-4.12.0 to `vendor/opencv`, then run:
+`scripts/opencv/extend-photo-whitelist.py` adds and verifies the
+`fastNlMeansDenoising` and `fastNlMeansDenoisingColored` photo bindings before
+configuration. The ES-module output is loaded by a module Web Worker. The
+separate `.wasm` file is served from `/vendor/opencv/` beside `opencv.js`.
+Build outputs and the upstream `LICENSE` are copied to
+`public/vendor/opencv/`; generated binaries and build directories are not
+committed.
+
+## Successful CI verification
+
+The fix was pushed as commit
+[`e6b7259022674a475fecb370c8db144ad33e38be`](https://github.com/Monish2006-19/Image-Restoration/commit/e6b7259022674a475fecb370c8db144ad33e38be).
+The OpenCV workflow passed in 4m 11s:
+
+- [OpenCV build and browser-worker verification run 49347012395](https://github.com/Monish2006-19/Image-Restoration/actions/runs/49347012395)
+- [General CI run 49347012391](https://github.com/Monish2006-19/Image-Restoration/actions/runs/49347012391) passed typecheck, lint, unit tests, and build.
+- OpenCV build: 3m 14s; Chromium installation: 24s; worker verification: 6s.
+- Playwright reported `1 passed`; its assertions check that CLAHE and grayscale,
+  colored, and adapter NLM outputs change, retain the expected dimensions, and
+  contain valid byte values.
+- Worker timings from the successful Actions run: CLAHE 2.835 ms, grayscale
+  and colored NLM bindings together 102.36 ms, adapter NLM 5.22 ms.
+
+The successful run uploaded artifact
+`opencv-js-4.12.0-e6b7259022674a475fecb370c8db144ad33e38be`, retained for one
+day. Its files are:
+
+| File | Size | SHA-256 |
+| --- | ---: | --- |
+| `opencv.js` | 136,516 bytes | `15dd394635e9ddedb67f7d74764c285eec9c7eb541c3b3c7b3025333fae87c23` |
+| `opencv_js.wasm` | 3,346,747 bytes | `d5d6afdc98133534ce3ec6cfe4b5550783ca1c6f6d38b6db570eb9abee7daec4` |
+
+Combined binary size is 3,483,263 bytes. Each file is below Cloudflare Pages'
+25 MiB per-file limit. The downloaded artifact's `LICENSE` begins with the
+Apache License, Version 2.0; it is copied alongside the generated files.
+
+## Bounded failure investigation
+
+| Attempt | Hypothesis and change | Result and evidence |
+| --- | --- | --- |
+| 1 — run 49344814490 | The new grayscale NLM output-change assertion exposed that the diagnostic call at `h=6` left the deterministic grayscale fixture unchanged. The output was valid and retained its dimensions, so this was not a build or binding-load failure. | The worker step failed specifically on `data-grayscale-nlm-changed=false`; CLAHE, colored NLM, and validity checks passed. [Failed run](https://github.com/Monish2006-19/Image-Restoration/actions/runs/49344814490). |
+| 2 — verified fix | Tested whether a stronger NLM `h` value would make the deterministic grayscale fixture produce a changed output. Raised the grayscale **verification probe only** from `h=6` to `h=30`; production denoising parameters were not changed. | The Chromium worker test passed against the artifact from run 49344814490, then the rebuilt artifact passed the full worker check in run 49347012395. The final Actions run and output timings are recorded above. |
+
+No fallback was needed: the pinned grayscale NLM binding changes the noisy
+fixture and passes the browser-worker checks.
+
+## Rebuild
+
+On Linux or macOS with Python 3, CMake, GNU Make, and the pinned Emscripten
+SDK available:
 
 ```sh
+git clone --depth 1 --branch 4.12.0 https://github.com/opencv/opencv.git vendor/opencv
+git clone --depth 1 --branch 3.1.74 https://github.com/emscripten-core/emsdk.git vendor/emsdk
+cd vendor/emsdk
+./emsdk install 3.1.74
+./emsdk activate 3.1.74
+source ./emsdk_env.sh
+cd ../..
 bash scripts/opencv/build.sh
 npm run test:e2e:opencv
 ```
 
-The local build requires Python 3, CMake, GNU Make, and Emscripten. The current
-Windows development host does not provide those build tools, so the first
-verified build must come from the pinned GitHub Actions job.
+The public-repository workflow uses GitHub-hosted Ubuntu runners and stays
+within the free public-repository Actions allowance; minutes and artifact
+retention remain subject to GitHub's published limits. The generated assets
+are uploaded as a one-day Actions artifact, not committed. A Pages deployment
+must separately include or rebuild these files; the OpenCV build workflow
+does not publish them to Pages. The workflow currently produces a non-fatal
+Node.js 20 deprecation annotation for its pinned `@v4` actions.
