@@ -41,7 +41,7 @@ export interface OpenCvRuntime {
   readonly INTER_CUBIC: number;
   readonly INTER_LANCZOS4: number;
   cvtColor(source: CvMat, destination: CvMat, code: number): void;
-  createCLAHE(clipLimit: number, gridSize: CvSize): CvClahe;
+  readonly CLAHE: new (clipLimit: number, gridSize: CvSize) => CvClahe;
   fastNlMeansDenoising?: (
     source: CvMat,
     destination: CvMat,
@@ -209,7 +209,7 @@ export function createOpenCvAdapter(cv: OpenCvRuntime): OpenCvAdapter {
           parameters.tileGridWidth,
           parameters.tileGridHeight,
         );
-        const clahe = own(cv.createCLAHE(parameters.clipLimit, grid));
+        const clahe = own(new cv.CLAHE(parameters.clipLimit, grid));
 
         cv.cvtColor(source, lab, cv.COLOR_RGBA2Lab);
         for (let pixel = 0; pixel < image.width * image.height; pixel += 1) {

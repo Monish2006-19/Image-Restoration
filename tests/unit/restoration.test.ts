@@ -35,6 +35,21 @@ class FakeSize {
   ) {}
 }
 
+class FakeClahe {
+  constructor(
+    readonly clipLimit: number,
+    readonly gridSize: FakeSize,
+  ) {}
+
+  apply(source: FakeMat, destination: FakeMat): void {
+    for (let index = 0; index < source.data.length; index += 1) {
+      destination.data[index] = Math.min(255, (source.data[index] ?? 0) + 10);
+    }
+  }
+
+  delete(): void {}
+}
+
 const liveMats = new Set<FakeMat>();
 
 function makeImage(width = 4, height = 2): PixelImage {
@@ -121,19 +136,7 @@ function makeFakeCv(options: { failOnColorConversion?: boolean } = {}): {
         }
       }
     },
-    createCLAHE() {
-      return {
-        apply(source, destination) {
-          for (let index = 0; index < source.data.length; index += 1) {
-            destination.data[index] = Math.min(
-              255,
-              (source.data[index] ?? 0) + 10,
-            );
-          }
-        },
-        delete() {},
-      };
-    },
+    CLAHE: FakeClahe,
     fastNlMeansDenoisingColored(source, destination) {
       nlmCalls += 1;
       destination.data.set(source.data);

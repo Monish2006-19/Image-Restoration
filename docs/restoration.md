@@ -13,7 +13,7 @@ objects in `finally`.
   are scaled together to retain their relative chroma. Alpha is copied.
 - **CLAHE:** OpenCV converts RGBA to CIE Lab, applies CLAHE only to the L
   channel, then converts back. `clipLimit` and tile-grid width/height map
-  directly to OpenCV's `createCLAHE` arguments. Alpha is copied unchanged.
+  directly to the OpenCV.js `CLAHE` constructor. Alpha is copied unchanged.
 - **Denoising:** `strength` is in `[0, 1]`. Gaussian uses kernel size
   `2 * floor(4 * strength) + 1` (minimum 3) and sigma `4 * strength`; median
   uses the same odd kernel mapping; bilateral uses that diameter with
