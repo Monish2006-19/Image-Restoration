@@ -46,6 +46,10 @@ Image input limits, supported formats, and browser orientation verification are
 documented in [`docs/decoding.md`](./docs/decoding.md).
 The local IndexedDB model, quota handling, and history archive format are
 documented in [`docs/storage.md`](./docs/storage.md).
+The deterministic restoration filters and their parameter mappings are
+documented in [`docs/restoration.md`](./docs/restoration.md). The pinned
+OpenCV.js build and worker verification are described in
+[`docs/opencv-build.md`](./docs/opencv-build.md).
 
 ## Technology
 

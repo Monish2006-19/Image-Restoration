@@ -1,5 +1,6 @@
 import { Image } from "lucide-react";
 import IsolationProbe from "./IsolationProbe";
+import OpenCvProbe from "./OpenCvProbe";
 import SettingsPage from "./SettingsPage";
 
 export default function App() {
@@ -7,6 +8,10 @@ export default function App() {
 
   if (import.meta.env.DEV && path === "/__dev/isolation") {
     return <IsolationProbe />;
+  }
+
+  if (import.meta.env.DEV && path === "/__dev/opencv") {
+    return <OpenCvProbe />;
   }
 
   if (path === "/settings") {

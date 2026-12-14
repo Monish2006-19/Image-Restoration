@@ -1,0 +1,54 @@
+import { useEffect, useState } from "react";
+
+type ProbeResult =
+  | {
+      ok: true;
+      claheWidth: number;
+      claheHeight: number;
+      nlmWidth: number;
+      nlmHeight: number;
+      nlmAvailable: boolean;
+    }
+  | { ok: false; error: string };
+
+export default function OpenCvProbe() {
+  const [result, setResult] = useState<ProbeResult | null>(null);
+
+  useEffect(() => {
+    const worker = new Worker(
+      new URL("../workers/opencvVerification.worker.ts", import.meta.url),
+    );
+    worker.onmessage = (event: MessageEvent<ProbeResult>) => {
+      setResult(event.data);
+      worker.terminate();
+    };
+    worker.onerror = (event) => {
+      setResult({ ok: false, error: event.message });
+      worker.terminate();
+    };
+    worker.postMessage({ type: "verify" });
+
+    return () => worker.terminate();
+  }, []);
+
+  const status = result?.ok ? "passed" : result ? "failed" : "running";
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-background px-6 text-foreground">
+      <section className="flex max-w-xl flex-col gap-3 text-center">
+        <h1 className="text-2xl font-semibold">OpenCV worker verification</h1>
+        <p data-testid="opencv-status">{status}</p>
+        {result?.ok ? (
+          <p>
+            CLAHE and NLM completed in a Web Worker at {result.claheWidth}×
+            {result.claheHeight}; NLM available: {String(result.nlmAvailable)}.
+          </p>
+        ) : result ? (
+          <p role="alert">{result.error}</p>
+        ) : (
+          <p role="status">Loading the local OpenCV.js build…</p>
+        )}
+      </section>
+    </main>
+  );
+}
