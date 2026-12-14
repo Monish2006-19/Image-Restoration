@@ -27,6 +27,13 @@ megapixels. These memory tests were skipped in Firefox. They passed in the
 headless test environment; this does not establish a maximum safe image size
 for every device.
 
+### Outstanding verification
+
+The 24-megapixel decode-and-analysis memory check is verified in Chromium and
+WebKit only. The corresponding high-resolution tests were skipped in Firefox,
+so Firefox memory use at 24 megapixels remains unverified. Revisit this check
+at M8 when memory handling is addressed.
+
 Unit tests also cover truncated EXIF, an invalid TIFF offset, a self-referencing
 next-IFD pointer, a 60,000-by-60,000 declared PNG rejected before decode, and a
 valid PNG header followed by junk rejected as `DECODE_FAILED`. The malformed
