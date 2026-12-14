@@ -15,6 +15,13 @@ assets in a classic Web Worker and executes CLAHE and non-local means on a
 generated in-memory image. The probe calls both grayscale and colored NLM
 bindings before running the restoration API.
 
+The first successful compile on Actions run
+[49327447188](https://github.com/Monish2006-19/Image-Restoration/actions/runs/49327447188)
+reported `opencv.js` at **137,399 bytes** and `opencv_js.wasm` at
+**3,346,683 bytes**, **3,484,082 bytes total**. The build step passed, but that
+run's browser-worker verification failed; these are build-size measurements,
+not evidence that the worker probe passed.
+
 The OpenCV license is copied alongside the generated files because the
 upstream license requires its copyright notice and disclaimer to accompany
 binary distributions. The workflow prints each binary's byte size and total

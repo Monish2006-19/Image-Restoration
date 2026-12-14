@@ -12,10 +12,18 @@ test.skip(
 );
 
 test("CLAHE and NLM execute inside a browser Web Worker", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.goto("http://127.0.0.1:4174/__dev/opencv");
-  await expect(page.getByTestId("opencv-status")).toHaveText("passed", {
-    timeout: 90_000,
-  });
+  const status = page.getByTestId("opencv-status");
+  await expect(status).toHaveText(/^(passed|failed)$/, { timeout: 90_000 });
+  const currentStatus = await status.textContent();
+  const alert = page.getByRole("alert");
+  const workerError =
+    (await alert.count()) > 0 ? await alert.textContent() : null;
+  expect(
+    currentStatus,
+    workerError ?? "OpenCV worker verification failed",
+  ).toBe("passed");
   await expect(
     page.getByText("CLAHE and NLM completed in a Web Worker"),
   ).toBeVisible();
