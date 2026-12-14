@@ -1,0 +1,9 @@
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+/models/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/*.wasm
+  Cache-Control: public, max-age=86400

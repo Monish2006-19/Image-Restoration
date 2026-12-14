@@ -24,10 +24,22 @@ Open the local URL printed by Vite.
 npm run typecheck
 npm run lint
 npm test
-npx playwright install chromium
 npm run test:e2e
 npm run build
 ```
+
+`npm run test:e2e` builds the app and runs Playwright against Vite's preview
+server. Install its browser once with `npx playwright install chromium`.
+
+## Cross-origin isolation
+
+The app's Cloudflare Pages headers are in `public/_headers`; Vite applies the
+same COOP and COEP headers in development and preview. Other hosting must send
+`Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp` for the app to use shared WebAssembly
+memory. COEP also requires any cross-origin resources to permit embedding.
+Models are cached for one hour with stale revalidation, and WebAssembly files
+for one day.
 
 ## Technology
 
