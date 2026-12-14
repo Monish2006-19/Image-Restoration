@@ -22,6 +22,7 @@ python3 "${repo_root}/scripts/opencv/extend-photo-whitelist.py" \
 emcmake python3 "${opencv_source}/platforms/js/build_js.py" "${build_dir}" \
   --build_wasm \
   --disable_single_file \
+  --build_flags="-s EXPORT_ES6=1" \
   -DBUILD_LIST=core,imgproc,photo,js \
   -DBUILD_TESTS=OFF \
   -DBUILD_PERF_TESTS=OFF \
@@ -30,7 +31,7 @@ emcmake python3 "${opencv_source}/platforms/js/build_js.py" "${build_dir}" \
   -DWITH_OPENCL=OFF
 
 mkdir -p "${output_dir}"
-cp "${build_dir}/bin/opencv.js" "${output_dir}/opencv.js"
+cp "${build_dir}/bin/opencv_js.js" "${output_dir}/opencv.js"
 cp "${build_dir}/bin/opencv_js.wasm" "${output_dir}/opencv_js.wasm"
 cp "${opencv_source}/LICENSE" "${output_dir}/LICENSE"
 

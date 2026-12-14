@@ -8,11 +8,14 @@ import type { PixelImage } from "../lib/restoration/types";
 
 interface VerificationWorkerScope {
   readonly location: { origin: string };
-  Module?: { locateFile: (path: string) => string };
-  cv?: Promise<OpenCvRuntime>;
-  importScripts(...urls: string[]): void;
   onmessage: ((event: MessageEvent<{ type: "verify" }>) => void) | null;
   postMessage(message: VerificationResponse): void;
+}
+
+interface OpenCvFactoryModule {
+  default: (options: {
+    locateFile: (path: string, prefix: string) => string;
+  }) => Promise<OpenCvRuntime>;
 }
 
 type VerificationResponse =
@@ -27,6 +30,15 @@ type VerificationResponse =
   | { ok: false; error: string };
 
 const workerScope = globalThis as unknown as VerificationWorkerScope;
+
+function isOpenCvFactoryModule(value: unknown): value is OpenCvFactoryModule {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "default" in value &&
+    typeof value.default === "function"
+  );
+}
 
 function makeFixture(): PixelImage {
   const width = 32;
@@ -52,19 +64,17 @@ workerScope.onmessage = async (event) => {
   }
 
   try {
-    workerScope.Module = {
+    const moduleUrl = `${workerScope.location.origin}/opencv/opencv.js`;
+    const loadedModule: unknown = await import(/* @vite-ignore */ moduleUrl);
+    if (!isOpenCvFactoryModule(loadedModule)) {
+      throw new Error("OpenCV.js did not export an Emscripten module factory.");
+    }
+    const cv = await loadedModule.default({
       locateFile: (path) =>
         path.endsWith(".wasm")
           ? `${workerScope.location.origin}/opencv/opencv_js.wasm`
           : path,
-    };
-    workerScope.importScripts(
-      `${workerScope.location.origin}/opencv/opencv.js`,
-    );
-    const cv = await workerScope.cv;
-    if (!cv) {
-      throw new Error("OpenCV.js did not initialize in the worker.");
-    }
+    });
 
     const adapter = createOpenCvAdapter(cv);
     if (!adapter.nlmAvailable) {

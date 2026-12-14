@@ -8,19 +8,17 @@ and [Emscripten SDK 3.1.74](https://github.com/emscripten-core/emsdk/tree/3.1.74
 
 `scripts/opencv/build.sh` uses OpenCV's `platforms/js/build_js.py`, builds the
 `core`, `imgproc`, and `photo` modules and their dependencies, and disables
-tests, performance tests, and examples. The build helper adds
+tests, performance tests, and examples. It enables Emscripten's ES-module
+output so the browser's module worker can import the generated factory and
+provide an explicit WebAssembly URL. The build helper adds
 `fastNlMeansDenoising` and `fastNlMeansDenoisingColored` to the pinned photo
 module's JavaScript whitelist. The browser smoke test loads the resulting
-assets in a classic Web Worker and executes CLAHE and non-local means on a
+assets in a module Web Worker and executes CLAHE and non-local means on a
 generated in-memory image. The probe calls both grayscale and colored NLM
 bindings before running the restoration API.
 
-The first successful compile on Actions run
-[49327447188](https://github.com/Monish2006-19/Image-Restoration/actions/runs/49327447188)
-reported `opencv.js` at **137,399 bytes** and `opencv_js.wasm` at
-**3,346,683 bytes**, **3,484,082 bytes total**. The build step passed, but that
-run's browser-worker verification failed; these are build-size measurements,
-not evidence that the worker probe passed.
+Build-size measurements are recorded after an Actions run completes with the
+ES-module output and browser-worker verification.
 
 The OpenCV license is copied alongside the generated files because the
 upstream license requires its copyright notice and disclaimer to accompany

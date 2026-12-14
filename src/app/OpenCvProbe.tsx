@@ -17,6 +17,7 @@ export default function OpenCvProbe() {
   useEffect(() => {
     const worker = new Worker(
       new URL("../workers/opencvVerification.worker.ts", import.meta.url),
+      { type: "module" },
     );
     worker.onmessage = (event: MessageEvent<ProbeResult>) => {
       setResult(event.data);
