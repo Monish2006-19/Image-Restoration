@@ -17,7 +17,7 @@ interface CvMat extends Disposable {
   readonly cols: number;
 }
 
-interface CvSize extends Disposable {
+interface CvSize {
   readonly width: number;
   readonly height: number;
 }
@@ -205,8 +205,9 @@ export function createOpenCvAdapter(cv: OpenCvRuntime): OpenCvAdapter {
           new cv.Mat(image.height, image.width, cv.CV_8UC3),
         );
         const output = own(new cv.Mat(image.height, image.width, cv.CV_8UC4));
-        const grid = own(
-          new cv.Size(parameters.tileGridWidth, parameters.tileGridHeight),
+        const grid = new cv.Size(
+          parameters.tileGridWidth,
+          parameters.tileGridHeight,
         );
         const clahe = own(cv.createCLAHE(parameters.clipLimit, grid));
 
@@ -251,7 +252,7 @@ export function createOpenCvAdapter(cv: OpenCvRuntime): OpenCvAdapter {
         if (parameters.method === "gaussian") {
           const kernel = oddKernelSize(parameters.strength, 4);
           const sigma = parameters.strength * 4;
-          const size = own(new cv.Size(kernel, kernel));
+          const size = new cv.Size(kernel, kernel);
           cv.GaussianBlur(rgb, filtered, size, sigma);
         } else if (parameters.method === "median") {
           cv.medianBlur(rgb, filtered, oddKernelSize(parameters.strength, 4));
@@ -335,7 +336,7 @@ export function createOpenCvAdapter(cv: OpenCvRuntime): OpenCvAdapter {
       return withMats((own) => {
         const source = makeRgbaMat(cv, own, image);
         const output = own(new cv.Mat(height, width, cv.CV_8UC4));
-        const size = own(new cv.Size(width, height));
+        const size = new cv.Size(width, height);
         const shrinking = scale < 1;
         const interpolation = shrinking
           ? cv.INTER_AREA

@@ -33,8 +33,6 @@ class FakeSize {
     readonly width: number,
     readonly height: number,
   ) {}
-
-  delete(): void {}
 }
 
 const liveMats = new Set<FakeMat>();

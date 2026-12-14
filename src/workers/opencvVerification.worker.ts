@@ -40,6 +40,13 @@ function isOpenCvFactoryModule(value: unknown): value is OpenCvFactoryModule {
   );
 }
 
+function describeError(error: unknown): string {
+  if (error instanceof AggregateError) {
+    return Array.from(error.errors, describeError).join("; ");
+  }
+  return error instanceof Error ? error.message : String(error);
+}
+
 function makeFixture(): PixelImage {
   const width = 32;
   const height = 32;
@@ -104,10 +111,7 @@ workerScope.onmessage = async (event) => {
   } catch (error) {
     workerScope.postMessage({
       ok: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "OpenCV.js worker verification failed.",
+      error: describeError(error),
     });
   }
 };
