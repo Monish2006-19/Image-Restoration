@@ -1,7 +1,7 @@
 # Known limitations and verification checklist
 
-These are intentional, explicit browser-test skips, not M4 failures. Track
-their follow-up under checklist items B5, B6, and B8 as applicable.
+These are documented browser-test skips and verification gaps. Track the M2
+and M3 follow-up under checklist items B5, B6, and B8 as applicable.
 
 ## M2: Firefox high-resolution memory tests
 
@@ -20,3 +20,12 @@ Safari persistence works or fails. The real-device check remains: in a normal
 persistent Safari profile, save a job, reload, close and reopen the tab, verify
 the image Blobs, and record the result of an explicit persistence request. The
 skip is guarded by `test.skip` and has an adjacent code comment.
+
+## M5: OpenCV.js build verification
+
+The OpenCV worker test skips when the generated `public/vendor/opencv` assets
+are absent. The custom build is produced by
+`.github/workflows/opencv-build.yml`. Chromium worker verification is
+performed in CI; the local Windows checkout has no Emscripten, CMake, or
+Docker, so a native local build remains unavailable. The skip is explicit in
+`tests/e2e/opencv-worker.spec.ts`.
