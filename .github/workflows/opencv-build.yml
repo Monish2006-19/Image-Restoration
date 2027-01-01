@@ -84,6 +84,9 @@ jobs:
       - name: Verify OpenCV.js in a browser worker
         run: npm run test:e2e:opencv
 
+      - name: Verify local restoration UI and worker
+        run: npm run test:e2e:restoration
+
       - name: Build static Pages site
         run: npm run build
 

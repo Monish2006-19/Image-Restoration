@@ -1,21 +1,12 @@
 import { clahe } from "../lib/restoration/clahe";
 import { denoise } from "../lib/restoration/denoise";
-import {
-  createOpenCvAdapter,
-  type OpenCvRuntime,
-} from "../lib/restoration/opencvAdapter";
+import { loadOpenCvAdapter } from "./openCvAdapterLoader";
 import type { PixelImage } from "../lib/restoration/types";
 
 interface VerificationWorkerScope {
   readonly location: { origin: string };
   onmessage: ((event: MessageEvent<{ type: "verify" }>) => void) | null;
   postMessage(message: VerificationResponse): void;
-}
-
-interface OpenCvFactoryModule {
-  default: (options: {
-    locateFile: (path: string, prefix: string) => string;
-  }) => Promise<OpenCvRuntime>;
 }
 
 type VerificationResponse =
@@ -41,15 +32,6 @@ type VerificationResponse =
   | { ok: false; error: string };
 
 const workerScope = globalThis as unknown as VerificationWorkerScope;
-
-function isOpenCvFactoryModule(value: unknown): value is OpenCvFactoryModule {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "default" in value &&
-    typeof value.default === "function"
-  );
-}
 
 function describeError(error: unknown): string {
   if (error instanceof AggregateError) {
@@ -118,19 +100,7 @@ workerScope.onmessage = async (event) => {
 
   let stage = "OpenCV.js module loading";
   try {
-    const moduleUrl = `${workerScope.location.origin}/vendor/opencv/opencv.js`;
-    const loadedModule: unknown = await import(/* @vite-ignore */ moduleUrl);
-    if (!isOpenCvFactoryModule(loadedModule)) {
-      throw new Error("OpenCV.js did not export an Emscripten module factory.");
-    }
-    const cv = await loadedModule.default({
-      locateFile: (path) =>
-        path.endsWith(".wasm")
-          ? `${workerScope.location.origin}/vendor/opencv/opencv_js.wasm`
-          : path,
-    });
-
-    const adapter = createOpenCvAdapter(cv);
+    const adapter = await loadOpenCvAdapter();
     if (!adapter.nlmAvailable) {
       throw new Error("The custom build did not expose NLM denoising.");
     }

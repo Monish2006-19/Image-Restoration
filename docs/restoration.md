@@ -33,6 +33,19 @@ These classical operations are not AI restoration. They are deterministic
 filters and do not claim to recover information that is absent from the source.
 Their parameter settings are not calibrated for every image or display.
 
+## Local restoration flow
+
+The home page accepts JPEG, PNG, and WebP files, validates and decodes them in
+the browser, then sends a copied RGBA buffer to a dedicated Web Worker for
+analysis, routing, and processing. The decoder's defaults limit uploads to
+15 MiB and 48 megapixels, and downscale working pixels above 24 megapixels.
+These limits protect browser memory; the selected original file is never
+modified. The processed image is offered as a separate PNG download.
+
+No local AI model is currently registered. The interface labels this state and
+disables AI-only deblurring and super-resolution; denoising uses the available
+classical fallback. The page makes no network request with image content.
+
 ## Build and verification
 
 See [the OpenCV build record](./opencv-build.md) for the pinned upstream
