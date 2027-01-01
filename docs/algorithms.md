@@ -108,3 +108,42 @@ sweeps check that scores respond in the expected direction; they do not
 establish real-world accuracy, perceptual thresholds, or calibrated severity.
 Review thresholds, representative images, and failure cases in module M10
 before presenting stronger claims or changing the calibration flag.
+
+## Restoration routing
+
+The pure-TypeScript router uses the detector's `detected` flag and estimated
+severity together. Conservative and balanced modes require at least medium
+estimated severity; strong mode accepts low estimated severity and always warns
+that details may be invented or altered. Conservative mode caps requested
+strength at 40%; other modes honor the requested value up to 100%. A zero
+strength produces no processing step.
+
+The plan order is fixed: gamma, denoise, CLAHE, deblur or unsharp mask, then
+super-resolution. Gamma precedes local contrast enhancement; denoising precedes
+sharpening so residual noise is not amplified; enlargement is last so earlier
+operations work at source resolution. Compression estimates select mild
+bilateral denoising, skip CLAHE when it could emphasize artifacts, and suppress
+sharpening. High estimated noise without an applied denoising step also
+suppresses sharpening.
+
+Brightness estimates cannot reveal whether a dark image is intentionally
+low-key. The router therefore never brightens automatically: it only schedules
+the current gamma operation when highlight clipping exceeds shadow clipping,
+and otherwise explains why correction was withheld. CLAHE is scheduled only
+when the contrast detector fires at the mode's severity threshold.
+
+The AI cost gate uses the runtime-provided estimated cost per megapixel,
+multiplied by image megapixels, and compares it with a caller-provided maximum
+estimated cost in the same units. It selects AI denoising only when the model
+is available, WebAssembly is supported, and the estimate is within budget;
+otherwise it selects bilateral denoising and records the reason. These costs
+are validated finite, non-negative routing inputs, not benchmark claims.
+Super-resolution is considered only when pixelation is estimated and the
+corresponding AI path passes the same availability and budget checks.
+
+The current restoration worker has no registered local AI model providers:
+availability is false and cost estimates are `null`, so the worker uses
+classical denoising and skips unavailable deblur and super-resolution. Do not
+replace those unknown costs with guessed values. A future local model provider
+must supply its own availability and cost estimate before its execution handler
+can be registered.

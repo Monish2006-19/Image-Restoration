@@ -61,6 +61,25 @@ Combined binary size is 3,483,263 bytes. Each file is below Cloudflare Pages'
 25 MiB per-file limit. The downloaded artifact's `LICENSE` begins with the
 Apache License, Version 2.0; it is copied alongside the generated files.
 
+## Current production build
+
+The production workflow built and deployed commit
+`61876d300bf56df6e256a3a66125e3eb53e2baff` in
+[run 53177588349](https://github.com/Monish2006-19/Image-Restoration/actions/runs/53177588349).
+The generated files are copied into `public/vendor/opencv/`, included in the
+Vite `dist/` output, and uploaded to Pages; they are not committed. The
+deployed site is [intelligent-image-restoration.pages.dev](https://intelligent-image-restoration.pages.dev/).
+
+| File             |            Size | SHA-256                                                            |
+| ---------------- | --------------: | ------------------------------------------------------------------ |
+| `opencv.js`      |   136,516 bytes | `15dd394635e9ddedb67f7d74764c285eec9c7eb541c3b3c7b3025333fae87c23` |
+| `opencv_js.wasm` | 3,346,747 bytes | `44d549ebf8291648a28add9f6eb8d7fc5b69c0eb933777335c0f06eb6cfa2191` |
+
+These are the hashes emitted by `build-info.txt` and verified against the
+artifact from that run. Each file is below Cloudflare Pages' 25 MiB per-file
+limit. Hashes identify a specific build artifact; the earlier table above
+records a different successful run.
+
 ## Bounded failure investigation
 
 | Attempt             | Hypothesis and change                                                                                                                                                                                                                          | Result and evidence                                                                                                                                                                                                   |
